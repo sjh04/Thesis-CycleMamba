@@ -231,6 +231,28 @@ to both training commands and use the corresponding names when loading
 weights. The first training run fetches the pretrained VGG16 weights if
 they are missing from the local Torch cache.
 
+## Evaluate saved images
+
+Run these commands from the repository root in the `cyclemamba` environment. Evaluation reads the generated `images/fake_B` and reference `images/real_B` folders saved by `test.py` and prints a summary to the terminal.
+
+~~~bash
+# Install once for FID and Inception Score (IS).
+python -m pip install -i https://pypi.org/simple torch-fidelity==0.3.0
+
+RESULT_DIR=/root/gpufree-data/cyclemamba-data/results/aviid1_vis2ir_cyclefix_full/test_latest
+python evaluate.py "$RESULT_DIR"
+
+# Match the paper's sampling count if at least 150 pairs are available.
+python evaluate.py "$RESULT_DIR" --sample-size 150 --repeats 5 --seed 42
+
+# Evaluate any two folders of matched images using the five paired metrics.
+python evaluate.py --fake-dir /path/to/generated --real-dir /path/to/reference --paired-only
+~~~
+
+The script matches images by filename stem and uses every pair by default. Use `--sample-size` to evaluate a subset and `--batch-size 1` if image dimensions vary across pairs. Each generated image must have the same dimensions as its reference. A single pair can produce the paired metrics. FID and IS require at least two pairs per run, and their estimates can vary substantially on small sets. IS uses up to 10 splits with at least two images per split.
+
+The summary reports metric direction, mean and sample standard deviation across runs. The five paired metrics use RGB in [0, 1]. FID and IS use torch-fidelity's Inception implementation. The first LPIPS or Inception evaluation can download pretrained weights into the usual model caches.
+
 ## Acknowledgement
 Our work is built upon [Pix2pix](https://github.com/junyanz/pytorch-CycleGAN-and-pix2pix) and [VMamba](https://github.com/MzeroMiko/VMamba). 
 Thanks to the author for sharing this awesome work!
