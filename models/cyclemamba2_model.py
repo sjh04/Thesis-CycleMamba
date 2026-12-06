@@ -57,6 +57,9 @@ class CycleMamba2Model(BaseModel):
         self.netG_A = networks.define_G(opt.input_nc, opt.output_nc, opt.ngf, opt.netG, opt.norm, not opt.no_dropout, opt.init_type, opt.init_gain, self.gpu_ids)
         self.netG_B = networks.define_G(opt.input_nc, opt.output_nc, opt.ngf, opt.netG, opt.norm, not opt.no_dropout, opt.init_type, opt.init_gain, self.gpu_ids)
         self.load_Bnetworks(name = 'G_B', epoch=opt.pre_epoch)
+        # Keep the pretrained reverse generator fixed while tracking gradients to G_A.
+        self.set_requires_grad(self.netG_B, False)
+        self.netG_B.eval()
 
 
         if self.isTrain:  # define a discriminator; conditional GANs need to take both input and output images; Therefore, #channels for D is input_nc + output_nc
@@ -92,8 +95,7 @@ class CycleMamba2Model(BaseModel):
     def forward(self):
         """Run forward pass; called by both functions <optimize_parameters> and <test>."""
         self.fake_B = self.netG_A(self.real_A)  # G_A(A)    
-        with torch.no_grad():
-            self.rec_A = self.netG_B(self.fake_B)   # G_B(G_A(A))  
+        self.rec_A = self.netG_B(self.fake_B)
 
 
     def backward_D(self):
@@ -146,7 +148,6 @@ class CycleMamba2Model(BaseModel):
         self.backward_D()                # calculate gradients for D
         self.optimizer_D.step()          # update D's weights
         # update G      更新G时首先D不需要梯度，然后将G梯度设置为0，反向传播，更新权重
-        self.set_requires_grad(self.netG_B, False)
         self.set_requires_grad(self.netD, False)  # D requires no gradients when optimizing G
         self.optimizer_G.zero_grad()        # set G's gradients to zero
         self.backward_G()                   # calculate graidents for G
