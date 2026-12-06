@@ -54,6 +54,17 @@ conda env create -f environment.yml
 conda activate cyclemamba
 ~~~
 
+Conda installs the prebuilt Visdom 0.2.4 package with the pinned NumPy and
+Pillow versions. The pip configuration sets official PyPI as the primary
+index and includes the PyTorch CUDA 11.8 index. If pip fails after Conda
+creates the environment, retry the installation in the existing environment.
+
+~~~bash
+conda env update -n cyclemamba -f environment.yml
+conda activate cyclemamba
+python -m pip check
+~~~
+
 The VMamba `core` and `oflex` kernels are also required by the generator.
 Build them on the target GPU server with the Conda environment active, using
 the [pinned VMamba source](https://github.com/MzeroMiko/VMamba/tree/2ed52ead062a51a64521ed3871d52914bf532876/kernels/selective_scan).
