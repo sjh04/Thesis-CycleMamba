@@ -1,6 +1,7 @@
 name: cyclemamba
 channels:
   - conda-forge
+  - nodefaults
 dependencies:
   - python=3.10.14
   - pip

@@ -44,6 +44,9 @@ Ubuntu 22.04. The [Conda environment](environment.yml) installs Python 3.10.14,
 PyTorch 2.1.1 with CUDA 11.8, its matching torchvision 0.16.1, and the Python
 dependencies.
 
+The `nodefaults` entry limits the Conda solve to the project channel and
+excludes channels inherited from the host configuration.
+
 ~~~bash
 git clone https://github.com/sjh04/Thesis-CycleMamba.git
 cd Thesis-CycleMamba
