@@ -1,0 +1,53 @@
+# Local datasets and download archives
+AVIID/
+AVIID[123]/
+AVIID-[123]/
+VEDAI/
+VEDAI-512/
+vedai512/
+IRVI/
+irvi/
+/cyclemamba-data/
+/downloads/
+/raw/
+AVIID*-paired-*.zip
+IRVI.zip
+Vehicules512.tar.00[12]
+Annotations512.tar
+
+# Training outputs, logs, and model weights
+/checkpoints/
+/results/
+/runs/
+/outputs/
+/wandb/
+/logs/
+*.log
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+
+# Python caches, build artifacts, and local environments
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+/build/
+/dist/
+/.venv/
+/venv/
+/.conda/
+condaenv.*.requirements.txt
+
+# Local settings and system files
+.env
+.env.*
+!.env.example
+!.env.template
+/.vscode/settings.json
+.DS_Store
+Thumbs.db
