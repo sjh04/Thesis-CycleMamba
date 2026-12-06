@@ -57,7 +57,7 @@ the [pinned VMamba source](https://github.com/MzeroMiko/VMamba/tree/2ed52ead062a
 Set `CUDA_HOME` to your CUDA 11.8 toolkit path if it differs from the example.
 
 ~~~bash
-export CUDA_HOME=/usr/local/cuda-11.8
+export CUDA_HOME="${CUDA_HOME:-/usr/local/cuda-11.8}"
 # If GCC/G++ 11 is installed alongside a newer default compiler:
 # export CC=gcc-11 CXX=g++-11
 "$CUDA_HOME/bin/nvcc" --version
@@ -75,6 +75,34 @@ python -m pip check
 python -c "import torch, torchvision, mamba_ssm, causal_conv1d_cuda, selective_scan_cuda, selective_scan_cuda_core, selective_scan_cuda_oflex; assert torch.cuda.is_available(); print(torch.__version__, torchvision.__version__, torch.version.cuda, torch.cuda.get_device_name(0))"
 ~~~
 
+### GPUFree server configuration
+
+The rented GPUFree instance reported the following configuration on December 6, 2026.
+
+| Component | Instance configuration |
+| --- | --- |
+| GPU | 1 × NVIDIA GeForce RTX 4090, 24 GB VRAM |
+| CPU and memory | 14 CPU cores, 50 GB RAM |
+| Architecture | Linux `x86_64` |
+| GCC and G++ | 11.4.0 (Ubuntu 22.04 package build) |
+| NVIDIA driver | `580.126.09` |
+| CUDA Toolkit | 11.8 (`V11.8.89`), with `nvcc` at `/usr/local/cuda-11.8/bin/nvcc` |
+| System disk | `/`, 30 GiB total and 29 GiB available at inspection |
+| Data disk | `/root/gpufree-data`, 49 GiB available at inspection |
+
+Set these paths in the Bash session used for installation, dataset preparation,
+and training, then follow the commands in each section.
+
+~~~bash
+export CUDA_HOME=/usr/local/cuda-11.8
+export DATA_ROOT=/root/gpufree-data/cyclemamba-data
+~~~
+
+Keep the code and Conda environment on the system disk. The commands below
+store datasets, checkpoints, and test results under `DATA_ROOT`. GPUFree keeps
+the data disk across shutdowns and excludes it from saved images. Back up both
+stages' checkpoints and test results before releasing the instance.
+
 ## Dataset downloads
 
 Run the commands below from the repository root in Bash. Set `DATA_ROOT` to
@@ -82,7 +110,7 @@ a location on your data disk if needed. For an initial reproduction, start
 with AVIID-1.
 
 ~~~bash
-DATA_ROOT="$HOME/cyclemamba-data"
+DATA_ROOT="${DATA_ROOT:-$HOME/cyclemamba-data}"
 mkdir -p "$DATA_ROOT/downloads" "$DATA_ROOT/raw"
 ~~~
 
